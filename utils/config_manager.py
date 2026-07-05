@@ -83,9 +83,9 @@ class ConfigManager:
             "downloader": {
                 "type": "local",
                 "local_path": "./input_videos",
-                "s3_path": "s3://my-bucket/nested/video/folder/",
                 "extensions": [".mp4", ".avi", ".mkv", ".mov"],
                 "s3_config": {
+                    "path": "s3://my-bucket/nested/video/folder/",
                     "aws_access_key_id": "",
                     "aws_secret_access_key": "",
                     "region_name": "us-east-1"

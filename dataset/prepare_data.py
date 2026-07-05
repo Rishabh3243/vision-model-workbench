@@ -30,7 +30,7 @@ def main():
     # 2. Extract downloader settings
     downloader_type = config.get("downloader.type", "local")
     local_path = config.get("downloader.local_path", "")
-    s3_path = config.get("downloader.s3_path", "")
+    s3_path = config.get("downloader.s3_config.path", "")
     video_extensions = config.get("downloader.extensions", [".mp4", ".avi", ".mkv", ".mov"])
     
     # Select path based on type
