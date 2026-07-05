@@ -9,20 +9,23 @@
     "extracted_frames_dir": "./tmp/extracted_frames"
   },
   "downloader": {
-    "type": "s3",
-    "local_path": "./input_videos",
+    "type": "local",
+    "local_config": {
+      "path": "./input_videos"
+    },
+    "s3_config": {
+      "bucket": "my-bucket",
+      "path": "nested/video/folder/",
+      "aws_access_key_id": "",
+      "aws_secret_access_key": "",
+      "region_name": "us-east-1"
+    },
     "extensions": [
       ".mp4",
       ".avi",
       ".mkv",
       ".mov"
-    ],
-    "s3_config": {
-      "path": "safety_ai/video_recordings",
-      "aws_access_key_id": "0053b96a539b60c000000001f",
-      "aws_secret_access_key": "K005XWg43sTFYzC3BH39W+UG0fteGrY",
-      "region_name": "us-east-1"
-    }
+    ]
   },
   "extractor": {
     "interval_type": "frame",

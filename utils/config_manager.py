@@ -82,14 +82,16 @@ class ConfigManager:
             },
             "downloader": {
                 "type": "local",
-                "local_path": "./input_videos",
-                "extensions": [".mp4", ".avi", ".mkv", ".mov"],
+                "local_config": {
+                    "path": "./input_videos"
+                },
                 "s3_config": {
                     "path": "s3://my-bucket/nested/video/folder/",
                     "aws_access_key_id": "",
                     "aws_secret_access_key": "",
                     "region_name": "us-east-1"
-                }
+                },
+                "extensions": [".mp4", ".avi", ".mkv", ".mov"]
             },
             "extractor": {
                 "interval_type": "frame",
