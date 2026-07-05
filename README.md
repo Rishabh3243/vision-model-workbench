@@ -13,7 +13,8 @@ vision-model-workbench/
 ├── dataset/                     # Dataset management
 │   ├── README.md                # Documentation on YOLO dataset formats and the pipeline
 │   ├── config.json              # Dataset & pipeline configuration settings (JSON format)
-│   ├── main.py                  # Unified dataset CLI (prepare, package, init, validate, etc.)
+│   ├── prepare_data.py          # Pre-annotation script to download and extract frames
+│   ├── package_data.py          # Post-annotation script to split and package YOLO dataset
 │   ├── video_downloader.py      # Video download and gathering utility
 │   ├── frame_extractor.py       # Frame extraction utility
 │   └── manage_dataset.py        # CLI helper for dataset init/import/export/validation
@@ -85,22 +86,22 @@ python dataset/manage_dataset.py import -z "__traffic_detector__version(v1)__hbb
 
 ---
 
-### 🔄 2. Two-Stage Dataset Pipeline (`dataset/main.py`)
+### 🔄 2. Two-Stage Dataset Pipeline
 
 This pipeline processes raw videos into a structured, split, and validated YOLO dataset using temporary folders.
 
-#### Stage 1: Pre-Annotation Preparation
+#### Stage 1: Pre-Annotation Preparation (`prepare_data.py`)
 Downloads videos (S3 or local relative path) to `./tmp/raw_videos` and extracts frames based on specified intervals to `./tmp/extracted_frames` for annotation:
 ```bash
-python dataset/main.py prepare
+python dataset/prepare_data.py
 ```
 
 *Note: After running Stage 1, you manually annotate the frames in `./tmp/extracted_frames` and place the `.txt` label files in the same directory.*
 
-#### Stage 2: Post-Annotation Splitting & Packaging
+#### Stage 2: Post-Annotation Splitting & Packaging (`package_data.py`)
 Splits annotated data randomly into train/val folders, generates a `dataset.yaml` with configured classes, names the output folder according to the naming convention, and runs validation checks:
 ```bash
-python dataset/main.py package
+python dataset/package_data.py
 ```
 
 ---

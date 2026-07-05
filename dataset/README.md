@@ -124,32 +124,32 @@ __my_detector__version(v1)__hbb___20260705__
 
 ---
 
-## 🚀 Two-Stage Dataset Pipeline (`dataset/main.py`)
+## 🚀 Two-Stage Dataset Pipeline
 
-To simplify the workflow, the pipeline is divided into two distinct execution phases: Pre-Annotation and Post-Annotation. It handles caching, downloading, frame extraction, splitting, and packaging under a `./tmp/` directory structure.
+To simplify the workflow, the pipeline is divided into two distinct, dedicated execution scripts: Pre-Annotation (`prepare_data.py`) and Post-Annotation (`package_data.py`). It handles caching, downloading, frame extraction, splitting, and packaging under a `./tmp/` directory structure.
 
 ### 🔄 The Full Lifecycle Workflow
 
 ```mermaid
 graph TD
-    A[S3 or Local Nested Videos] -->|Stage 1: prepare| B[./tmp/raw_videos]
-    B -->|Stage 1: prepare| C[./tmp/extracted_frames]
+    A[S3 or Local Nested Videos] -->|prepare_data.py| B[./tmp/raw_videos]
+    B -->|prepare_data.py| C[./tmp/extracted_frames]
     C -->|Manual Annotation| D[Annotated Frames + TXT Labels]
-    D -->|Stage 2: package| E[__project__version(v1)__hbb___date__]
+    D -->|package_data.py| E[__project__version(v1)__hbb___date__]
     E -->|Train/Val Split & YAML| F[Final YOLO Dataset]
 ```
 
 ---
 
-### 📥 Stage 1: Pre-Annotation Preparation (`prepare`)
+### 📥 Stage 1: Pre-Annotation Preparation (`prepare_data.py`)
 
 Downloads/gathers video files from an S3 bucket or local path, flattens them into `tmp/raw_videos/`, and extracts frames based on frame or time intervals into `tmp/extracted_frames/`.
 
 **How to run:**
-1. Configure `downloader` and `extractor` sections in `dataset/config.json`.
+1. Configure `downloader` (type, local_path or s3_path) and `extractor` sections in `dataset/config.json`.
 2. Run the preparation stage:
    ```bash
-   python dataset/main.py prepare
+   python dataset/prepare_data.py
    ```
 
 *Results:*
@@ -167,7 +167,7 @@ Downloads/gathers video files from an S3 bucket or local path, flattens them int
 
 ---
 
-### 📦 Stage 2: Post-Annotation Packaging (`package`)
+### 📦 Stage 2: Post-Annotation Packaging (`package_data.py`)
 
 Reads the annotated images and label files, splits them randomly based on your custom split ratio (e.g., 80% train, 20% validation), creates the named directory according to the naming convention, and packages everything with `dataset.yaml`.
 
@@ -175,7 +175,7 @@ Reads the annotated images and label files, splits them randomly based on your c
 1. Configure the `dataset_info`, `packaging` (split ratio, classes) in `dataset/config.json`.
 2. Run the packaging stage:
    ```bash
-   python dataset/main.py package
+   python dataset/package_data.py
    ```
 
 *Results:*

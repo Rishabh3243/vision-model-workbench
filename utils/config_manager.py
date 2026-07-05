@@ -81,8 +81,9 @@ class ConfigManager:
                 "extracted_frames_dir": "./tmp/extracted_frames"
             },
             "downloader": {
-                "source_type": "local",
-                "source_path": "./input_videos",
+                "type": "local",
+                "local_path": "./input_videos",
+                "s3_path": "s3://my-bucket/nested/video/folder/",
                 "extensions": [".mp4", ".avi", ".mkv", ".mov"],
                 "s3_config": {
                     "aws_access_key_id": "",
