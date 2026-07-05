@@ -17,6 +17,18 @@ from utils.config_manager import ConfigManager
 from utils.naming_utils import generate_name
 from dataset.manage_dataset import validate_dataset
 
+def print_progress_bar(iteration: int, total: int, prefix: str = "", suffix: str = "", length: int = 30):
+    """Prints a text progress bar to the console."""
+    if total <= 0:
+        return
+    percent = ("{0:.1f}").format(100 * (iteration / float(total)))
+    filled_length = int(length * iteration // total)
+    bar = "█" * filled_length + "-" * (length - filled_length)
+    sys.stdout.write(f"\r{prefix} |{bar}| {percent}% {suffix}")
+    sys.stdout.flush()
+    if iteration == total:
+        sys.stdout.write("\n")
+
 def main():
     parser = argparse.ArgumentParser(description="Stage 2: Post-Annotation Split & Package (YOLO format)")
     parser.add_argument("--config", "-c", default=None, help="Path to config.json file (default: dataset/config.json)")
@@ -54,21 +66,34 @@ def main():
         print(f"[ERROR] Annotated images directory '{annotated_images_dir}' does not exist.")
         sys.exit(1)
         
-    # 1. Scan and pair images with labels
+    # 1. Scan recursively and pair images with labels
     img_exts = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-    images = [f for f in annotated_images_dir.iterdir() if f.is_file() and f.suffix.lower() in img_exts]
+    print(f"[INFO] Scanning recursively for annotated images in: {annotated_images_dir}")
     
+    images = []
+    for p in annotated_images_dir.rglob("*"):
+        if p.is_file() and p.suffix.lower() in img_exts:
+            images.append(p)
+            
     if not images:
         print(f"[ERROR] No images found in '{annotated_images_dir}'. Please verify your files.")
         sys.exit(1)
         
-    print(f"[INFO] Found {len(images)} images in input directory.")
+    print(f"[INFO] Found {len(images)} images total.")
     
     pairs: List[Tuple[Path, Path]] = []
     missing_labels_count = 0
     
     for img in images:
-        lbl = annotated_labels_dir / f"{img.stem}.txt"
+        # Check in the same directory as the image (useful if images are chunked)
+        lbl = img.parent / f"{img.stem}.txt"
+        
+        # If labels are in a separate directory but mirror the chunk layout:
+        if not lbl.exists() and annotated_labels_dir != annotated_images_dir:
+            # Reconstruct path relative to images dir and resolve in labels dir
+            rel_path = img.relative_to(annotated_images_dir)
+            lbl = annotated_labels_dir / rel_path.parent / f"{img.stem}.txt"
+            
         if lbl.exists():
             pairs.append((img, lbl))
         else:
@@ -103,12 +128,17 @@ def main():
         (dataset_path / "images" / split_name).mkdir(parents=True, exist_ok=True)
         (dataset_path / "labels" / split_name).mkdir(parents=True, exist_ok=True)
         
-    # 4. Copy split files
+    # 4. Copy split files with progress bars
     def copy_pairs(pairs_list: List[Tuple[Path, Path]], split_name: str):
         img_dest_dir = dataset_path / "images" / split_name
         lbl_dest_dir = dataset_path / "labels" / split_name
         
-        for img, lbl in pairs_list:
+        total_pairs = len(pairs_list)
+        if total_pairs == 0:
+            return
+            
+        print_progress_bar(0, total_pairs, prefix=f"Packaging {split_name}", suffix=f"(0/{total_pairs})")
+        for idx, (img, lbl) in enumerate(pairs_list):
             shutil.copy2(img, img_dest_dir / img.name)
             
             lbl_dest = lbl_dest_dir / f"{img.stem}.txt"
@@ -116,6 +146,9 @@ def main():
                 shutil.copy2(lbl, lbl_dest)
             else:
                 lbl_dest.touch()
+                
+            if idx % 10 == 0 or idx == total_pairs - 1:
+                print_progress_bar(idx + 1, total_pairs, prefix=f"Packaging {split_name}", suffix=f"({idx + 1}/{total_pairs})")
                 
     print("[INFO] Distributing images and label files to splits...")
     copy_pairs(train_pairs, "train")

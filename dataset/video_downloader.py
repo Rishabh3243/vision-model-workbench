@@ -8,6 +8,33 @@ from typing import List, Dict, Any
 # Video extensions to search for
 DEFAULT_VIDEO_EXTS = {".mp4", ".avi", ".mkv", ".mov", ".webm", ".flv", ".wmv"}
 
+def print_progress_bar(iteration: int, total: int, prefix: str = "", suffix: str = "", length: int = 30):
+    """Prints a text progress bar to the console."""
+    if total <= 0:
+        return
+    percent = ("{0:.1f}").format(100 * (iteration / float(total)))
+    filled_length = int(length * iteration // total)
+    bar = "█" * filled_length + "-" * (length - filled_length)
+    sys.stdout.write(f"\r{prefix} |{bar}| {percent}% {suffix}")
+    sys.stdout.flush()
+    if iteration == total:
+        sys.stdout.write("\n")
+
+class ProgressPercentage(object):
+    """Callback class to display download progress in real-time."""
+    def __init__(self, filename: str, size: int):
+        self._filename = filename
+        self._size = size
+        self._seen_so_far = 0
+        
+    def __call__(self, bytes_amount):
+        self._seen_so_far += bytes_amount
+        percentage = (self._seen_so_far / self._size) * 100 if self._size > 0 else 0.0
+        filled = int(30 * self._seen_so_far // self._size) if self._size > 0 else 0
+        bar = "█" * filled + "-" * (30 - filled)
+        sys.stdout.write(f"\rDownloading {self._filename} |{bar}| {percentage:.1f}%")
+        sys.stdout.flush()
+
 def get_video_files_local(source_path: Path, extensions: set) -> List[Path]:
     """Recursively search for video files in a local directory."""
     video_files = []
@@ -30,15 +57,19 @@ def download_local(source_dir: str, dest_dir: str, extensions: set) -> List[Path
     print(f"[INFO] Found {len(videos)} video files.")
     
     copied_files = []
+    total_videos = len(videos)
+    
     for idx, video in enumerate(videos):
-        # Handle filename collisions by prepending index or keeping original
         dst_file = dst_path / video.name
         if dst_file.exists():
             dst_file = dst_path / f"{video.stem}_{idx}{video.suffix}"
             
-        print(f"[INFO] Copying: {video.name} -> {dst_file.name}")
+        print_progress_bar(idx, total_videos, prefix="Copying Videos", suffix=f"({idx}/{total_videos}) {video.name}")
         shutil.copy2(video, dst_file)
         copied_files.append(dst_file)
+        
+    if total_videos > 0:
+        print_progress_bar(total_videos, total_videos, prefix="Copying Videos", suffix=f"Done copying {total_videos} videos.")
         
     return copied_files
 
@@ -71,18 +102,22 @@ def download_s3(bucket_name: str, prefix: str, dest_dir: str, extensions: set, a
                 continue
             suffix = Path(key).suffix.lower()
             if suffix in extensions:
-                video_keys.append(key)
+                video_keys.append((key, obj.get("Size", 0)))
                 
     print(f"[INFO] Found {len(video_keys)} videos in S3 prefix.")
+    total_videos = len(video_keys)
     
-    for idx, key in enumerate(video_keys):
+    for idx, (key, size) in enumerate(video_keys):
         original_name = Path(key).name
         dst_file = dst_path / original_name
         if dst_file.exists():
             dst_file = dst_path / f"{Path(key).stem}_{idx}{suffix}"
             
-        print(f"[INFO] Downloading: {key} -> {dst_file.name}")
-        s3_client.download_file(bucket_name, key, str(dst_file))
+        print(f"[INFO] [{idx + 1}/{total_videos}] starting download...")
+        callback = ProgressPercentage(original_name, size) if size > 0 else None
+        
+        s3_client.download_file(bucket_name, key, str(dst_file), Callback=callback)
+        sys.stdout.write("\n") # Newline after progress bar completes
         downloaded_files.append(dst_file)
         
     return downloaded_files

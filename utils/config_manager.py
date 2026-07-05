@@ -96,7 +96,11 @@ class ConfigManager:
             "extractor": {
                 "interval_type": "frame",
                 "interval_value": 30.0,
-                "output_format": ".jpg"
+                "output_format": ".jpg",
+                "chunking": {
+                    "enabled": True,
+                    "frames_per_chunk": 500
+                }
             },
             "packaging": {
                 "annotated_images_dir": "./tmp/extracted_frames",

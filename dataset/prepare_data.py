@@ -79,6 +79,8 @@ def main():
     interval_type = config.get("extractor.interval_type", "frame")
     interval_value = float(config.get("extractor.interval_value", 30.0))
     output_format = config.get("extractor.output_format", ".jpg")
+    chunk_enabled = config.get("extractor.chunking.enabled", False)
+    frames_per_chunk = int(config.get("extractor.chunking.frames_per_chunk", 500))
     
     print(f"\n[INFO] Extracting frames to: {extracted_frames_dir}")
     try:
@@ -87,7 +89,9 @@ def main():
             output_dir=str(extracted_frames_dir),
             interval_type=interval_type,
             interval_value=interval_value,
-            output_format=output_format
+            output_format=output_format,
+            chunk_enabled=chunk_enabled,
+            frames_per_chunk=frames_per_chunk
         )
         print("\n" + "="*60)
         print("[SUCCESS] Data preparation complete!")

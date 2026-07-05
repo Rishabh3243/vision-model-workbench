@@ -18,7 +18,7 @@
       "path": "nested/video/folder/",
       "aws_access_key_id": "",
       "aws_secret_access_key": "",
-      "endpoint_url": "https://s3.us-east-005.backblazeb2.com"
+      "endpoint_url": "https://s3.amazonaws.com"
     },
     "extensions": [
       ".mp4",
@@ -30,7 +30,11 @@
   "extractor": {
     "interval_type": "frame",
     "interval_value": 30.0,
-    "output_format": ".jpg"
+    "output_format": ".jpg",
+    "chunking": {
+      "enabled": true,
+      "frames_per_chunk": 500
+    }
   },
   "packaging": {
     "annotated_images_dir": "./tmp/extracted_frames",
