@@ -121,3 +121,63 @@ Example:
 ```text
 __my_detector__version(v1)__hbb___20260705__
 ```
+
+---
+
+## 🚀 Two-Stage Dataset Pipeline (`dataset/pipeline.py`)
+
+To simplify the workflow, the pipeline is divided into two distinct execution phases: Pre-Annotation and Post-Annotation. It handles caching, downloading, frame extraction, splitting, and packaging under a `./tmp/` directory structure.
+
+### 🔄 The Full Lifecycle Workflow
+
+```mermaid
+graph TD
+    A[S3 or Local Nested Videos] -->|Stage 1: prepare| B[./tmp/raw_videos]
+    B -->|Stage 1: prepare| C[./tmp/extracted_frames]
+    C -->|Manual Annotation| D[Annotated Frames + TXT Labels]
+    D -->|Stage 2: package| E[__project__version(v1)__hbb___date__]
+    E -->|Train/Val Split & YAML| F[Final YOLO Dataset]
+```
+
+---
+
+### 📥 Stage 1: Pre-Annotation Preparation (`--stage prepare`)
+
+Downloads/gathers video files from an S3 bucket or local path, flattens them into `tmp/raw_videos/`, and extracts frames based on frame or time intervals into `tmp/extracted_frames/`.
+
+**How to run:**
+1. Configure `downloader` and `extractor` sections in `dataset/pipeline_config.yaml`.
+2. Run the preparation stage:
+   ```bash
+   python dataset/pipeline.py --stage prepare
+   ```
+
+*Results:*
+* Raw videos downloaded to: `./tmp/raw_videos/`
+* Extracted frames saved to: `./tmp/extracted_frames/`
+
+---
+
+### 🎨 Manual Annotation Stage (User Action)
+
+1. Open your annotation tool of choice (e.g. CVAT, LabelImg, Roboflow).
+2. Point the image directory to `./tmp/extracted_frames/`.
+3. Annotate the objects and export the annotations in **YOLO format** (giving you `.txt` files).
+4. Save the `.txt` label files directly into the same `./tmp/extracted_frames/` directory (or configure a separate labels path in the config).
+
+---
+
+### 📦 Stage 2: Post-Annotation Packaging (`--stage package`)
+
+Reads the annotated images and label files, splits them randomly based on your custom split ratio (e.g., 80% train, 20% validation), creates the named directory according to the naming convention, and packages everything with `dataset.yaml`.
+
+**How to run:**
+1. Configure the `dataset_info`, `packaging` (split ratio, classes) in `dataset/pipeline_config.yaml`.
+2. Run the packaging stage:
+   ```bash
+   python dataset/pipeline.py --stage package
+   ```
+
+*Results:*
+* Final structured dataset: `./__traffic_analysis__version(v1)__hbb___20260705__/`
+* Automatic validation report checking that images, labels, splits, and YAML configurations are complete and format-compliant.

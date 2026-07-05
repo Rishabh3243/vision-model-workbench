@@ -12,6 +12,8 @@ __*__version(*)*__
 *.zip
 *.tar.gz
 extracted_datasets/
+tmp/
+video_cache/
 
 # Local weights directories
 weights/

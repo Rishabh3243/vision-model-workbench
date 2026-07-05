@@ -80,7 +80,27 @@ python dataset/manage_dataset.py import -z "__traffic_detector__version(v1)__hbb
 
 ---
 
-### 🏋️ 2. Training Models (`train/train.py`)
+### 🔄 2. Two-Stage Dataset Pipeline (`dataset/pipeline.py`)
+
+This pipeline processes raw videos into a structured, split, and validated YOLO dataset using temporary folders.
+
+#### Stage 1: Pre-Annotation Preparation
+Downloads videos (S3 or local relative path) to `./tmp/raw_videos` and extracts frames based on specified intervals to `./tmp/extracted_frames` for annotation:
+```bash
+python dataset/pipeline.py --stage prepare
+```
+
+*Note: After running Stage 1, you manually annotate the frames in `./tmp/extracted_frames` and place the `.txt` label files in the same directory.*
+
+#### Stage 2: Post-Annotation Splitting & Packaging
+Splits annotated data randomly into train/val folders, generates a `dataset.yaml` with configured classes, names the output folder according to the naming convention, and runs validation checks:
+```bash
+python dataset/pipeline.py --stage package
+```
+
+---
+
+### 🏋️ 3. Training Models (`train/train.py`)
 
 Train a model on your custom dataset. The training run outputs and the final best weights will automatically be named after the naming convention:
 ```bash
@@ -92,7 +112,7 @@ python train/train.py -p traffic_detector -v v1 -t hbb -d "__traffic_detector__v
 
 ---
 
-### 🎯 3. Running Predictions (`predict/predict.py`)
+### 🎯 4. Running Predictions (`predict/predict.py`)
 
 Run inference on images, video, or directories. The results will be saved under a folder named after your model's version name to maintain consistency:
 ```bash
@@ -102,7 +122,7 @@ python predict/predict.py -m "weights/__traffic_detector__version(v1)__hbb___202
 
 ---
 
-### 🔄 4. Exporting Models (`export/export.py`)
+### 🔄 5. Exporting Models (`export/export.py`)
 
 Convert PyTorch model weights (`.pt`) to optimized runtime formats like ONNX, TensorRT, OpenVINO, or TFLite. The output file inherits the model's exact naming convention:
 ```bash
