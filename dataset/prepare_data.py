@@ -30,11 +30,12 @@ def main():
     # 2. Extract downloader settings
     downloader_type = config.get("downloader.type", "local")
     local_path = config.get("downloader.local_path", "")
-    s3_path = config.get("downloader.s3_config.path", "")
+    s3_bucket = config.get("downloader.s3_config.bucket", "")
+    s3_prefix = config.get("downloader.s3_config.path", "")
     video_extensions = config.get("downloader.extensions", [".mp4", ".avi", ".mkv", ".mov"])
     
-    # Select path based on type
-    source_path = s3_path if downloader_type.lower() == "s3" else local_path
+    # Select source print info based on type
+    source_info = f"S3 Bucket: {s3_bucket}, Prefix: {s3_prefix}" if downloader_type.lower() == "s3" else local_path
     
     aws_creds = None
     if downloader_type.lower() == "s3":
@@ -50,17 +51,19 @@ def main():
     print(" STAGE 1: PRE-ANNOTATION DATA PREPARATION (PREPARE DATA)")
     print("="*60)
     print(f"[INFO] Downloader Type: {downloader_type}")
-    print(f"[INFO] Source Path:     {source_path}")
+    print(f"[INFO] Source Path:     {source_info}")
     print(f"[INFO] Raw Videos Dir:  {raw_videos_dir}")
     print(f"[INFO] Target Frames:   {extracted_frames_dir}")
     
     try:
         downloaded = run_downloader(
             source_type=downloader_type,
-            source_path=source_path,
+            source_path=local_path,
             dest_dir=str(raw_videos_dir),
             extensions=video_extensions,
-            aws_creds=aws_creds
+            aws_creds=aws_creds,
+            s3_bucket=s3_bucket,
+            s3_prefix=s3_prefix
         )
         print(f"[SUCCESS] Download completed. Gathered {len(downloaded)} videos.")
     except Exception as e:

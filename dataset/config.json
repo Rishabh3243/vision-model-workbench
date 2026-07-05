@@ -9,7 +9,7 @@
     "extracted_frames_dir": "./tmp/extracted_frames"
   },
   "downloader": {
-    "type": "local",
+    "type": "s3",
     "local_path": "./input_videos",
     "extensions": [
       ".mp4",
@@ -18,9 +18,9 @@
       ".mov"
     ],
     "s3_config": {
-      "path": "s3://my-bucket/nested/video/folder/",
-      "aws_access_key_id": "",
-      "aws_secret_access_key": "",
+      "path": "safety_ai/video_recordings",
+      "aws_access_key_id": "0053b96a539b60c000000001f",
+      "aws_secret_access_key": "K005XWg43sTFYzC3BH39W+UG0fteGrY",
       "region_name": "us-east-1"
     }
   },

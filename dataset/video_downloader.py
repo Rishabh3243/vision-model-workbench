@@ -42,7 +42,7 @@ def download_local(source_dir: str, dest_dir: str, extensions: set) -> List[Path
         
     return copied_files
 
-def download_s3(s3_uri: str, dest_dir: str, extensions: set, aws_creds: Dict[str, Any] = None) -> List[Path]:
+def download_s3(bucket_name: str, prefix: str, dest_dir: str, extensions: set, aws_creds: Dict[str, Any] = None) -> List[Path]:
     """Downloads all videos from an S3 folder (prefix) to dest_dir (flattened)."""
     try:
         import boto3
@@ -52,13 +52,6 @@ def download_s3(s3_uri: str, dest_dir: str, extensions: set, aws_creds: Dict[str
         
     dst_path = Path(dest_dir).resolve()
     dst_path.mkdir(parents=True, exist_ok=True)
-    
-    parsed = urlparse(s3_uri)
-    if parsed.scheme != "s3":
-        raise ValueError(f"Invalid S3 URI scheme: {s3_uri}. Expected format: s3://bucket-name/prefix/")
-        
-    bucket_name = parsed.netloc
-    prefix = parsed.path.lstrip("/")
     
     # Initialize S3 client
     creds = aws_creds or {}
@@ -99,7 +92,9 @@ def run_downloader(
     source_path: str,
     dest_dir: str,
     extensions: List[str] = None,
-    aws_creds: Dict[str, Any] = None
+    aws_creds: Dict[str, Any] = None,
+    s3_bucket: str = None,
+    s3_prefix: str = None
 ) -> List[Path]:
     """Main entrypoint to run the downloader."""
     ext_set = set(extensions) if extensions else DEFAULT_VIDEO_EXTS
@@ -108,7 +103,17 @@ def run_downloader(
     if source_type.lower() == "local":
         return download_local(source_path, dest_dir, ext_set)
     elif source_type.lower() == "s3":
-        return download_s3(source_path, dest_dir, ext_set, aws_creds)
+        if s3_bucket and s3_prefix is not None:
+            bucket_name = s3_bucket
+            prefix = s3_prefix.lstrip("/")
+        else:
+            parsed = urlparse(source_path)
+            if parsed.scheme != "s3":
+                raise ValueError(f"Invalid S3 URI: {source_path}. Expected format: s3://bucket-name/prefix/")
+            bucket_name = parsed.netloc
+            prefix = parsed.path.lstrip("/")
+            
+        return download_s3(bucket_name, prefix, dest_dir, ext_set, aws_creds)
     else:
         raise ValueError(f"Unknown source type: {source_type}. Supported types are 'local' or 's3'.")
 
