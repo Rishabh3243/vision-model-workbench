@@ -43,9 +43,10 @@ def main():
         if s3_cfg.get("aws_access_key_id") and s3_cfg.get("aws_secret_access_key"):
             aws_creds = {
                 "aws_access_key_id": s3_cfg.get("aws_access_key_id"),
-                "aws_secret_access_key": s3_cfg.get("aws_secret_access_key"),
-                "region_name": s3_cfg.get("region_name", "us-east-1")
+                "aws_secret_access_key": s3_cfg.get("aws_secret_access_key")
             }
+            if s3_cfg.get("endpoint_url"):
+                aws_creds["endpoint_url"] = s3_cfg.get("endpoint_url")
             
     print("\n" + "="*60)
     print(" STAGE 1: PRE-ANNOTATION DATA PREPARATION (PREPARE DATA)")

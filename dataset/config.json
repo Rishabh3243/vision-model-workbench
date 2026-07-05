@@ -18,7 +18,7 @@
       "path": "nested/video/folder/",
       "aws_access_key_id": "",
       "aws_secret_access_key": "",
-      "region_name": "us-east-1"
+      "endpoint_url": "https://s3.us-east-005.backblazeb2.com"
     },
     "extensions": [
       ".mp4",

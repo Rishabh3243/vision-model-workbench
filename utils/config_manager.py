@@ -89,7 +89,7 @@ class ConfigManager:
                     "path": "s3://my-bucket/nested/video/folder/",
                     "aws_access_key_id": "",
                     "aws_secret_access_key": "",
-                    "region_name": "us-east-1"
+                    "endpoint_url": "https://s3.amazonaws.com"
                 },
                 "extensions": [".mp4", ".avi", ".mkv", ".mov"]
             },
