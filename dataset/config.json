@@ -9,16 +9,16 @@
     "extracted_frames_dir": "./tmp/extracted_frames"
   },
   "downloader": {
-    "type": "local",
+    "type": "s3",
     "local_config": {
       "path": "./input_videos"
     },
     "s3_config": {
-      "bucket": "my-bucket",
-      "path": "nested/video/folder/",
+      "bucket": "",
+      "path": "",
       "aws_access_key_id": "",
       "aws_secret_access_key": "",
-      "endpoint_url": "https://s3.amazonaws.com"
+      "endpoint_url": ""
     },
     "extensions": [
       ".mp4",
@@ -29,11 +29,11 @@
   },
   "extractor": {
     "interval_type": "frame",
-    "interval_value": 30.0,
-    "output_format": ".jpg",
+    "interval_value": 3.0,
+    "output_format": ".jpeg",
     "chunking": {
       "enabled": true,
-      "frames_per_chunk": 500
+      "frames_per_chunk": 300
     }
   },
   "packaging": {
