@@ -10,10 +10,9 @@ The project is organized into modular folders, each containing its respective sc
 
 ```text
 vision-model-workbench/
-├── config.json                  # Global project configuration settings (JSON format)
-│
 ├── dataset/                     # Dataset management
 │   ├── README.md                # Documentation on YOLO dataset formats and the pipeline
+│   ├── config.json              # Dataset & pipeline configuration settings (JSON format)
 │   ├── main.py                  # Unified dataset CLI (prepare, package, init, validate, etc.)
 │   ├── video_downloader.py      # Video download and gathering utility
 │   ├── frame_extractor.py       # Frame extraction utility

@@ -14,8 +14,8 @@ class ConfigManager:
         if config_path:
             self.config_path = Path(config_path).resolve()
         else:
-            # Default to workspace root: utils/../config.json
-            self.config_path = Path(__file__).resolve().parent.parent / "config.json"
+            # Default to dataset/config.json: utils/../dataset/config.json
+            self.config_path = Path(__file__).resolve().parent.parent / "dataset" / "config.json"
             
         self.config_data: Dict[str, Any] = {}
         self.load()

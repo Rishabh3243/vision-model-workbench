@@ -217,7 +217,7 @@ def run_package_stage(config: ConfigManager):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Unified YOLO Dataset Workbench CLI")
-    parser.add_argument("--config", "-c", default=None, help="Path to config.json file")
+    parser.add_argument("--config", "-c", default=None, help="Path to config.json file (default: dataset/config.json)")
     
     subparsers = parser.add_subparsers(dest="command", required=True, help="Subcommand to run")
     
