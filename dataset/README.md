@@ -124,7 +124,7 @@ __my_detector__version(v1)__hbb___20260705__
 
 ---
 
-## 🚀 Two-Stage Dataset Pipeline (`dataset/pipeline.py`)
+## 🚀 Two-Stage Dataset Pipeline (`dataset/main.py`)
 
 To simplify the workflow, the pipeline is divided into two distinct execution phases: Pre-Annotation and Post-Annotation. It handles caching, downloading, frame extraction, splitting, and packaging under a `./tmp/` directory structure.
 
@@ -141,15 +141,15 @@ graph TD
 
 ---
 
-### 📥 Stage 1: Pre-Annotation Preparation (`--stage prepare`)
+### 📥 Stage 1: Pre-Annotation Preparation (`prepare`)
 
 Downloads/gathers video files from an S3 bucket or local path, flattens them into `tmp/raw_videos/`, and extracts frames based on frame or time intervals into `tmp/extracted_frames/`.
 
 **How to run:**
-1. Configure `downloader` and `extractor` sections in `dataset/pipeline.config`.
+1. Configure `downloader` and `extractor` sections in the root `config.json`.
 2. Run the preparation stage:
    ```bash
-   python dataset/pipeline.py --stage prepare
+   python dataset/main.py prepare
    ```
 
 *Results:*
@@ -167,17 +167,18 @@ Downloads/gathers video files from an S3 bucket or local path, flattens them int
 
 ---
 
-### 📦 Stage 2: Post-Annotation Packaging (`--stage package`)
+### 📦 Stage 2: Post-Annotation Packaging (`package`)
 
 Reads the annotated images and label files, splits them randomly based on your custom split ratio (e.g., 80% train, 20% validation), creates the named directory according to the naming convention, and packages everything with `dataset.yaml`.
 
 **How to run:**
-1. Configure the `dataset_info`, `packaging` (split ratio, classes) in `dataset/pipeline.config`.
+1. Configure the `dataset_info`, `packaging` (split ratio, classes) in the root `config.json`.
 2. Run the packaging stage:
    ```bash
-   python dataset/pipeline.py --stage package
+   python dataset/main.py package
    ```
 
 *Results:*
 * Final structured dataset: `./__traffic_analysis__version(v1)__hbb___20260705__/`
 * Automatic validation report checking that images, labels, splits, and YAML configurations are complete and format-compliant.
+

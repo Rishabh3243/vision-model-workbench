@@ -10,13 +10,14 @@ The project is organized into modular folders, each containing its respective sc
 
 ```text
 vision-model-workbench/
+├── config.json                  # Global project configuration settings (JSON format)
+│
 ├── dataset/                     # Dataset management
 │   ├── README.md                # Documentation on YOLO dataset formats and the pipeline
-│   ├── pipeline.config          # Pipeline configuration properties (INI format)
-│   ├── pipeline.py              # Two-stage dataset pipeline orchestrator
+│   ├── main.py                  # Unified dataset CLI (prepare, package, init, validate, etc.)
 │   ├── video_downloader.py      # Video download and gathering utility
 │   ├── frame_extractor.py       # Frame extraction utility
-│   └── manage_dataset.py        # CLI tool to init, validate, import, and export datasets
+│   └── manage_dataset.py        # CLI helper for dataset init/import/export/validation
 │
 ├── train/                       # Model training
 │   └── train.py                 # Script to train YOLO models and save output weights
@@ -28,6 +29,7 @@ vision-model-workbench/
 │   └── export.py                # Script to convert models (ONNX, TensorRT, etc.)
 │
 └── utils/                       # Shared utilities
+    ├── config_manager.py        # Dotted-key configuration parser for config.json
     └── naming_utils.py          # Naming convention formatting and parsing functions
 ```
 
@@ -84,14 +86,14 @@ python dataset/manage_dataset.py import -z "__traffic_detector__version(v1)__hbb
 
 ---
 
-### 🔄 2. Two-Stage Dataset Pipeline (`dataset/pipeline.py`)
+### 🔄 2. Two-Stage Dataset Pipeline (`dataset/main.py`)
 
 This pipeline processes raw videos into a structured, split, and validated YOLO dataset using temporary folders.
 
 #### Stage 1: Pre-Annotation Preparation
 Downloads videos (S3 or local relative path) to `./tmp/raw_videos` and extracts frames based on specified intervals to `./tmp/extracted_frames` for annotation:
 ```bash
-python dataset/pipeline.py --stage prepare
+python dataset/main.py prepare
 ```
 
 *Note: After running Stage 1, you manually annotate the frames in `./tmp/extracted_frames` and place the `.txt` label files in the same directory.*
@@ -99,7 +101,7 @@ python dataset/pipeline.py --stage prepare
 #### Stage 2: Post-Annotation Splitting & Packaging
 Splits annotated data randomly into train/val folders, generates a `dataset.yaml` with configured classes, names the output folder according to the naming convention, and runs validation checks:
 ```bash
-python dataset/pipeline.py --stage package
+python dataset/main.py package
 ```
 
 ---

@@ -1,0 +1,45 @@
+{
+  "dataset_info": {
+    "project_name": "traffic_analysis",
+    "version": "v1",
+    "task_type": "hbb"
+  },
+  "temp_paths": {
+    "raw_videos_dir": "./tmp/raw_videos",
+    "extracted_frames_dir": "./tmp/extracted_frames"
+  },
+  "downloader": {
+    "source_type": "local",
+    "source_path": "./input_videos",
+    "extensions": [
+      ".mp4",
+      ".avi",
+      ".mkv",
+      ".mov"
+    ],
+    "s3_config": {
+      "aws_access_key_id": "",
+      "aws_secret_access_key": "",
+      "region_name": "us-east-1"
+    }
+  },
+  "extractor": {
+    "interval_type": "frame",
+    "interval_value": 30.0,
+    "output_format": ".jpg"
+  },
+  "packaging": {
+    "annotated_images_dir": "./tmp/extracted_frames",
+    "annotated_labels_dir": "./tmp/extracted_frames",
+    "train_ratio": 0.8,
+    "classes": {
+      "0": "person",
+      "1": "car",
+      "2": "bicycle",
+      "3": "truck"
+    }
+  },
+  "paths": {
+    "dataset_base_dir": "."
+  }
+}
