@@ -1,0 +1,26 @@
+# Python byte cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# YOLO training and prediction run logs
+runs/
+
+# Dataset files & exports
+__*__version(*)*__
+*.zip
+*.tar.gz
+extracted_datasets/
+
+# Local weights directories
+weights/
+*.pt
+*.onnx
+*.engine
+*.pb
+
+# IDEs
+.idea/
+.vscode/
+.DS_Store
