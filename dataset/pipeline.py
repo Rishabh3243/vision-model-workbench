@@ -1,10 +1,11 @@
 import os
 import sys
 import argparse
-import yaml
+import configparser
 import datetime
 import random
 import shutil
+import yaml  # Still used to save output dataset.yaml
 from pathlib import Path
 from typing import Dict, Any, List, Tuple
 
@@ -18,44 +19,44 @@ from dataset.video_downloader import run_downloader
 from dataset.frame_extractor import run_frame_extractor
 from dataset.manage_dataset import init_dataset, validate_dataset
 
-def load_pipeline_config(config_path: str) -> Dict[str, Any]:
-    """Loads the YAML configuration file."""
+def load_pipeline_config(config_path: str) -> configparser.ConfigParser:
+    """Loads the INI-style .config file."""
     path = Path(config_path).resolve()
     if not path.exists():
         raise FileNotFoundError(f"Configuration file '{path}' not found.")
         
-    with open(path, "r") as f:
-        try:
-            return yaml.safe_load(f)
-        except Exception as e:
-            raise ValueError(f"Failed to parse YAML configuration: {e}")
+    config = configparser.ConfigParser()
+    try:
+        config.read(path)
+        return config
+    except Exception as e:
+        raise ValueError(f"Failed to parse configuration file: {e}")
 
-def run_prepare_stage(config: Dict[str, Any]):
+def run_prepare_stage(config: configparser.ConfigParser):
     """Stage 1: Downloads videos and extracts frames to a temporary directory."""
-    temp_paths = config.get("temp_paths", {})
-    downloader_cfg = config.get("downloader", {})
-    extractor_cfg = config.get("extractor", {})
-    
-    raw_videos_dir = Path(temp_paths.get("raw_videos_dir", "./tmp/raw_videos")).resolve()
-    extracted_frames_dir = Path(temp_paths.get("extracted_frames_dir", "./tmp/extracted_frames")).resolve()
+    raw_videos_dir = Path(config.get("temp_paths", "raw_videos_dir", fallback="./tmp/raw_videos")).resolve()
+    extracted_frames_dir = Path(config.get("temp_paths", "extracted_frames_dir", fallback="./tmp/extracted_frames")).resolve()
     
     # 1. Create temp directories
     raw_videos_dir.mkdir(parents=True, exist_ok=True)
     extracted_frames_dir.mkdir(parents=True, exist_ok=True)
     
     # 2. Downloader settings
-    source_type = downloader_cfg.get("source_type", "local")
-    source_path = downloader_cfg.get("source_path")
-    video_extensions = downloader_cfg.get("extensions", [])
+    source_type = config.get("downloader", "source_type", fallback="local")
+    source_path = config.get("downloader", "source_path", fallback="")
+    extensions_str = config.get("downloader", "extensions", fallback=".mp4, .avi, .mkv, .mov")
+    video_extensions = [e.strip() for e in extensions_str.split(",") if e.strip()]
     
     aws_creds = None
     if source_type.lower() == "s3":
-        s3_cfg = downloader_cfg.get("s3_config", {})
-        if s3_cfg.get("aws_access_key_id") and s3_cfg.get("aws_secret_access_key"):
+        aws_access_key = config.get("s3_config", "aws_access_key_id", fallback="")
+        aws_secret_key = config.get("s3_config", "aws_secret_access_key", fallback="")
+        aws_region = config.get("s3_config", "region_name", fallback="us-east-1")
+        if aws_access_key and aws_secret_key:
             aws_creds = {
-                "aws_access_key_id": s3_cfg.get("aws_access_key_id"),
-                "aws_secret_access_key": s3_cfg.get("aws_secret_access_key"),
-                "region_name": s3_cfg.get("region_name", "us-east-1")
+                "aws_access_key_id": aws_access_key,
+                "aws_secret_access_key": aws_secret_key,
+                "region_name": aws_region
             }
             
     print("\n" + "="*60)
@@ -81,9 +82,9 @@ def run_prepare_stage(config: Dict[str, Any]):
         return
 
     # 3. Frame Extraction
-    interval_type = extractor_cfg.get("interval_type", "frame")
-    interval_value = extractor_cfg.get("interval_value", 30)
-    output_format = extractor_cfg.get("output_format", ".jpg")
+    interval_type = config.get("extractor", "interval_type", fallback="frame")
+    interval_value = config.getfloat("extractor", "interval_value", fallback=30.0)
+    output_format = config.get("extractor", "output_format", fallback=".jpg")
     
     print(f"\n[INFO] 2. Extracting frames to temporary folder: {extracted_frames_dir}")
     try:
@@ -103,22 +104,28 @@ def run_prepare_stage(config: Dict[str, Any]):
         print(f"[ERROR] Frame extractor failed: {e}")
         sys.exit(1)
 
-def run_package_stage(config: Dict[str, Any]):
+def run_package_stage(config: configparser.ConfigParser):
     """Stage 2: Takes annotated images and labels, splits them, and packages into final YOLO dataset folder."""
-    ds_info = config.get("dataset_info", {})
-    packaging_cfg = config.get("packaging", {})
-    paths_cfg = config.get("paths", {})
+    project_name = config.get("dataset_info", "project_name", fallback="my_project")
+    version = config.get("dataset_info", "version", fallback="v1")
+    task_type = config.get("dataset_info", "task_type", fallback="hbb")
     
-    project_name = ds_info.get("project_name", "my_project")
-    version = ds_info.get("version", "v1")
-    task_type = ds_info.get("task_type", "hbb")
+    annotated_images_dir = Path(config.get("packaging", "annotated_images_dir", fallback="./tmp/extracted_frames")).resolve()
+    annotated_labels_dir = Path(config.get("packaging", "annotated_labels_dir", fallback="./tmp/extracted_frames")).resolve()
+    train_ratio = config.getfloat("packaging", "train_ratio", fallback=0.8)
     
-    annotated_images_dir = Path(packaging_cfg.get("annotated_images_dir", "./tmp/extracted_frames")).resolve()
-    annotated_labels_dir = Path(packaging_cfg.get("annotated_labels_dir", "./tmp/extracted_frames")).resolve()
-    train_ratio = packaging_cfg.get("train_ratio", 0.8)
-    classes = packaging_cfg.get("classes", {})
-    
-    base_dir = Path(paths_cfg.get("dataset_base_dir", ".")).resolve()
+    # Load classes
+    classes = {}
+    if config.has_section("classes"):
+        for k, v in config.items("classes"):
+            try:
+                classes[int(k)] = v
+            except ValueError:
+                pass
+    if not classes:
+        classes = {0: "class_0"}
+        
+    base_dir = Path(config.get("paths", "dataset_base_dir", fallback=".")).resolve()
     
     print("\n" + "="*60)
     print(" STAGE 2: POST-ANNOTATION SPLITTING & PACKAGING")
@@ -201,7 +208,7 @@ def run_package_stage(config: Dict[str, Any]):
     copy_pairs(train_pairs, "train")
     copy_pairs(val_pairs, "val")
     
-    # 5. Generate final dataset.yaml
+    # 5. Generate final dataset.yaml (for YOLO training)
     yaml_content = {
         "path": str(dataset_path.resolve()),
         "train": "images/train",
@@ -234,8 +241,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Split and Package Annotated Frames into YOLO Datasets")
     parser.add_argument("--stage", "-s", choices=["prepare", "package"], required=True,
                         help="Pipeline stage to run. 'prepare' (pre-annotation) or 'package' (post-annotation)")
-    parser.add_argument("--config", "-c", default="dataset/pipeline_config.yaml",
-                        help="Path to pipeline config YAML (default: dataset/pipeline_config.yaml)")
+    parser.add_argument("--config", "-c", default="dataset/pipeline.config",
+                        help="Path to pipeline config (.config) file (default: dataset/pipeline.config)")
     
     args = parser.parse_args()
     

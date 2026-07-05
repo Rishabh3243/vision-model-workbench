@@ -146,7 +146,7 @@ graph TD
 Downloads/gathers video files from an S3 bucket or local path, flattens them into `tmp/raw_videos/`, and extracts frames based on frame or time intervals into `tmp/extracted_frames/`.
 
 **How to run:**
-1. Configure `downloader` and `extractor` sections in `dataset/pipeline_config.yaml`.
+1. Configure `downloader` and `extractor` sections in `dataset/pipeline.config`.
 2. Run the preparation stage:
    ```bash
    python dataset/pipeline.py --stage prepare
@@ -172,7 +172,7 @@ Downloads/gathers video files from an S3 bucket or local path, flattens them int
 Reads the annotated images and label files, splits them randomly based on your custom split ratio (e.g., 80% train, 20% validation), creates the named directory according to the naming convention, and packages everything with `dataset.yaml`.
 
 **How to run:**
-1. Configure the `dataset_info`, `packaging` (split ratio, classes) in `dataset/pipeline_config.yaml`.
+1. Configure the `dataset_info`, `packaging` (split ratio, classes) in `dataset/pipeline.config`.
 2. Run the packaging stage:
    ```bash
    python dataset/pipeline.py --stage package

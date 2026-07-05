@@ -11,7 +11,11 @@ The project is organized into modular folders, each containing its respective sc
 ```text
 vision-model-workbench/
 ├── dataset/                     # Dataset management
-│   ├── README.md                # Documentation on YOLO dataset formats (HBB, OBB, Segment)
+│   ├── README.md                # Documentation on YOLO dataset formats and the pipeline
+│   ├── pipeline.config          # Pipeline configuration properties (INI format)
+│   ├── pipeline.py              # Two-stage dataset pipeline orchestrator
+│   ├── video_downloader.py      # Video download and gathering utility
+│   ├── frame_extractor.py       # Frame extraction utility
 │   └── manage_dataset.py        # CLI tool to init, validate, import, and export datasets
 │
 ├── train/                       # Model training
